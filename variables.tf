@@ -38,6 +38,22 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.monitor_diagnostic_settings : (
+        (!can(regex("[<>*%&:\\\\?+\\/]+", v.name))) && (length(v.name) >= 1 && length(v.name) <= 260)
+      )
+    ])
+    error_message = "all of: characters <, >, *, %, &, :, \\, ?, +, / are not allowed; must be between 1 and 260 characters"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.monitor_diagnostic_settings : (
+        v.eventhub_name == null || (can(regex("^[a-zA-Z0-9]([-._a-zA-Z0-9]{0,254}[a-zA-Z0-9])?$", v.eventhub_name)))
+      )
+    ])
+    error_message = "The event hub name can contain only letters, numbers, periods (.), hyphens (-),and underscores (_), up to 256 characters, and it must begin and end with a letter or number."
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.monitor_diagnostic_settings : (
         v.log_analytics_destination_type == null || (contains(["Dedicated", "AzureDiagnostics"], v.log_analytics_destination_type))
       )
     ])
@@ -67,6 +83,6 @@ EOT
     ])
     error_message = "must not be empty"
   }
-  # Note: 11 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 9 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
