@@ -16,6 +16,11 @@ Optional:
         - category_group (optional)
     - enabled_metric (block):
         - category (required)
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
 EOT
 
   type = map(object({
@@ -34,6 +39,12 @@ EOT
     enabled_metric = optional(list(object({
       category = string
     })))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
+    }))
   }))
   validation {
     condition = alltrue([

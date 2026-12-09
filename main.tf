@@ -24,5 +24,15 @@ resource "azurerm_monitor_diagnostic_setting" "monitor_diagnostic_settings" {
       category = enabled_metric.value.category
     }
   }
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 
