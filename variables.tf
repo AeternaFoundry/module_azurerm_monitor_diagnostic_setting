@@ -57,6 +57,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.monitor_diagnostic_settings : (
+        (can(regex("^(/[^/]+/[^/]+)+$", v.target_resource_id))) || (can(regex("^(/[^/]+/[^/]+)+$", v.target_resource_id)))
+      )
+    ])
+    error_message = "any of: must be a valid Azure resource ID; must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.monitor_diagnostic_settings : (
         v.eventhub_name == null || (can(regex("^[a-zA-Z0-9]([-._a-zA-Z0-9]{0,254}[a-zA-Z0-9])?$", v.eventhub_name)))
       )
     ])
@@ -65,10 +73,42 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.monitor_diagnostic_settings : (
+        v.eventhub_authorization_rule_id == null || (can(regex("^(/[^/]+/[^/]+)+$", v.eventhub_authorization_rule_id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.monitor_diagnostic_settings : (
+        v.log_analytics_workspace_id == null || (can(regex("^(/[^/]+/[^/]+)+$", v.log_analytics_workspace_id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.monitor_diagnostic_settings : (
+        v.storage_account_id == null || (can(regex("^(/[^/]+/[^/]+)+$", v.storage_account_id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.monitor_diagnostic_settings : (
+        v.partner_solution_id == null || (can(regex("^(/[^/]+/[^/]+)+$", v.partner_solution_id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.monitor_diagnostic_settings : (
         v.log_analytics_destination_type == null || (contains(["Dedicated", "AzureDiagnostics"], v.log_analytics_destination_type))
       )
     ])
-    error_message = "must be one of: Dedicated, AzureDiagnostics"
+    error_message = "must be one of: \"Dedicated\", \"AzureDiagnostics\""
   }
   validation {
     condition = alltrue([
@@ -94,6 +134,5 @@ EOT
     ])
     error_message = "must not be empty"
   }
-  # Note: 9 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
